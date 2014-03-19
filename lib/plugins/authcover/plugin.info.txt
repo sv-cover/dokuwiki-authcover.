@@ -1,0 +1,7 @@
+base   authcover
+author Jelmer van der Linde
+email  jelmer@ikhoefgeen.nl
+date   2014-03-19
+name   Authenticate against the Cover website
+desc   Something something cover website login
+url    https://webcie.svcover.nl/

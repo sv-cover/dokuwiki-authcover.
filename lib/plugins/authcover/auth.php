@@ -1,0 +1,85 @@
+<?php
+if (!defined('DOKU_INC')) die();
+
+// Use the actual cover cookies
+define('COVER_SESSION_COOKIE_NAME', 'cover_session_id');
+
+require_once dirname(__FILE__) . '/cover.php';
+
+class auth_plugin_authcover extends DokuWiki_Auth_Plugin
+{
+	public function __construct()
+	{
+		parent::__construct();
+
+		$this->cando['external'] = true;
+		$this->cando['logout'] = true;
+	}
+
+	public function trustExternal($user, $pass, $sticky = false)
+	{
+		global $USERINFO;
+
+		// Someone tried to log in
+		if (!empty($user))
+		{
+			$_SERVER['REMOTE_USER'] = $user;
+
+			$session = \cover\session\create($user, $pass, 'wiki', $errors);
+
+			if ($session === false) {
+				msg($lang['badlogin'],-1);
+				auth_logoff(); // needs implementation of logOff() method
+				return false;
+			}
+
+			$user_details = $session->details;
+		}
+		else
+		{
+			$user_details = \cover\session\get_session();
+		}
+
+		if ($user_details)
+		{
+			$_SERVER['REMOTE_USER'] = $user_details->email;
+
+			$USERINFO['name'] = $this->_userFullName($user_details);
+			$USERINFO['mail'] = $user_details->email;
+			$USERINFO['grps'] = $this->_getCompatibleGroups();
+			return true;
+		}
+	}
+
+	private function _userFullName($details)
+	{
+		return $details->voornaam
+			. (trim($details->tussenvoegsel)
+			 	? ' ' . trim($details->tussenvoegsel)
+			 	: '')
+			. ' ' . $details->achternaam;
+	}
+
+	private function _getCompatibleGroups()
+	{
+		$committees = \cover\session\get_committees();
+
+		// By default all members are member of the group user
+		$groups = array('user');
+
+		// Add all the committee's he is part of
+		foreach ($committees as $id => $name)
+			$groups[] = $name;
+
+		// If the member is part of webcie, he is also admin.
+		if (in_array('WebCie', $groups))
+			$groups[] = 'admin';
+
+		return $groups;
+	}
+
+	public function logOff()
+	{
+		\cover\session\destroy();
+	}
+}
