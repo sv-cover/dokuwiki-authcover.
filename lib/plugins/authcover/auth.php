@@ -42,7 +42,7 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 
 		if ($user_details)
 		{
-			$_SERVER['REMOTE_USER'] = $user_details->email;
+			$_SERVER['REMOTE_USER'] = $user_details->id;
 
 			$USERINFO['name'] = $this->_userFullName($user_details);
 			$USERINFO['mail'] = $user_details->email;
@@ -76,6 +76,25 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 			$groups[] = 'admin';
 
 		return $groups;
+	}
+
+	public function getUserData($user_id)
+	{
+		if (!is_numeric($user_id))
+			return null;
+
+		$details = \cover\session\get_user($user_id);
+
+		if (!$details)
+			return null;
+
+		if ($details->voornaam === null && $details->achternaam === null)
+			$details->voornaam = '[Hidden]';
+
+		return array(
+			'name' => $this->_userFullName($details),
+			'mail' => $details->email
+		);
 	}
 
 	public function logOff()

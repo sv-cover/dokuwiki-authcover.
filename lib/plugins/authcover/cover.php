@@ -35,20 +35,25 @@ function http_json_request($url, array $data = null)
 
 class APIException extends \RuntimeException {}
 
+function get_session_id()
+{
+	// Is there a local session id?
+	if (!empty($_COOKIE[COVER_SESSION_COOKIE_NAME]))
+		return $_COOKIE[COVER_SESSION_COOKIE_NAME];
+
+	// Is there a cover website global session id available?
+	if (!empty($_COOKIE['cover_session_id']))
+		return $_COOKIE['cover_session_id'];
+
+	return null;
+}
+
 function get_session()
 {
 	static $session = null;
 
-	// Is there a local session id?
-	if (!empty($_COOKIE[COVER_SESSION_COOKIE_NAME]))
-		$session_id = $_COOKIE[COVER_SESSION_COOKIE_NAME];
-
-	// Is there a cover website global session id available?
-	elseif (!empty($_COOKIE['cover_session_id']))
-		$session_id = $_COOKIE['cover_session_id'];
-
 	// If both not, bail out. I have no place else to look :(
-	else
+	if (!$session_id = get_session_id())
 		return false;
 
 	if ($session !== null)
@@ -113,6 +118,23 @@ function status()
 			);
 
 	return \sprintf('<div class="session">%s</div>', $content);
+}
+
+function get_user($user_id)
+{
+	$data = array(
+		'method' => 'get_member',
+		'member_id' => (int) $user_id
+	);
+
+	if ($session = get_session())
+		$data['session_id'] = get_session_id();
+
+	$query = \http_build_query($data, null, '&');
+	
+	$response = http_json_request(COVER_ROOT_URL . 'api.php?' . $query);
+
+	return $response->result;
 }
 
 function get_committees()
