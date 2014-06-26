@@ -1,0 +1,7 @@
+base     cover
+author   Jelmer van der Linde
+email    jelmer@ikhoefgeen.nl
+date     2014-06-26
+name     Cover wiki Template
+desc     Cover wiki template for the global Cover wiki. Based on the default dokuwiki template code.
+url      https://webcie.svcover.nl/
