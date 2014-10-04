@@ -68,11 +68,11 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 		$groups = array('user');
 
 		// Add all the committee's he is part of
-		foreach ($committees as $id => $name)
-			$groups[] = $name;
+		foreach ($committees as $login => $name)
+			$groups[] = $login;
 
 		// If the member is part of webcie, he is also admin.
-		if (in_array('WebCie', $groups))
+		if (in_array('webcie', $groups))
 			$groups[] = 'admin';
 
 		return $groups;
