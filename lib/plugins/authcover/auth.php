@@ -2,9 +2,8 @@
 if (!defined('DOKU_INC')) die();
 
 // Use the actual cover cookies
-define('COVER_SESSION_COOKIE_NAME', 'cover_session_id');
 
-require_once dirname(__FILE__) . '/cover.php';
+require_once dirname(__FILE__) . '/cover_sessions.php';
 
 class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 {
@@ -14,31 +13,20 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 
 		$this->cando['external'] = true;
 		$this->cando['logout'] = true;
+
+		$this->session_manager = new \cover\session\CoverSessionManager(
+			$this->getConf('cover_app'),
+			$this->getConf('cover_secret'),
+			$this->getConf('cover_api_url'),
+			$this->getConf('cover_cookie_name')
+		);
 	}
 
 	public function trustExternal($user, $pass, $sticky = false)
 	{
 		global $USERINFO;
 
-		// Someone tried to log in
-		if (!empty($user))
-		{
-			$_SERVER['REMOTE_USER'] = $user;
-
-			$session = \cover\session\create($user, $pass, 'wiki', $errors);
-
-			if ($session === false) {
-				msg($lang['badlogin'],-1);
-				auth_logoff(); // needs implementation of logOff() method
-				return false;
-			}
-
-			$user_details = $session->details;
-		}
-		else
-		{
-			$user_details = \cover\session\get_session();
-		}
+		$user_details = $this->session_manager->get_session();
 
 		if ($user_details)
 		{
@@ -62,16 +50,16 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 
 	private function _getCompatibleGroups()
 	{
-		$committees = \cover\session\get_committees();
+		$committees = $this->session_manager->get_committees();
 
 		// By default all members are member of the group user
 		$groups = array('user');
 
-		// Add all the committee's he is part of
+		// Add all the committee's they're part of
 		foreach ($committees as $login => $name)
 			$groups[] = $login;
 
-		// If the member is part of webcie, he is also admin.
+		// If the member is part of webcie, they're also admin.
 		if (in_array('webcie', $groups))
 			$groups[] = 'admin';
 
@@ -83,7 +71,8 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 		if (!ctype_digit((string) $user_id))
 			return null;
 
-		$details = \cover\session\get_user($user_id);
+		$response = $this->session_manager->get_json('get_member', ['member_id' => $user_id]);
+		$details = $response->result;
 
 		if (!$details)
 			return null;
@@ -99,6 +88,8 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 
 	public function logOff()
 	{
-		\cover\session\destroy();
+		$url = \cover\session\get_session_url($this->getConf('cover_logout_url'), DOKU_URL);
+		header('Location: ' . $url , true, 302);
+		die();
 	}
 }
