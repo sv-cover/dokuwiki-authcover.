@@ -88,7 +88,8 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 
 	public function logOff()
 	{
-		$url = \cover\session\get_session_url($this->getConf('cover_logout_url'), DOKU_URL);
+        global $ID;
+		$url = \cover\session\get_session_url($this->getConf('cover_logout_url'), DOKU_URL . wl($ID));
 		header('Location: ' . $url , true, 302);
 		die();
 	}

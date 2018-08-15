@@ -2,9 +2,6 @@
 namespace cover\session;
 
 
-if (!defined('DOKU_INC')) die();
-
-
 class APIException extends \RuntimeException {}
 
 
@@ -78,9 +75,7 @@ function _http_signed_request($app, $secret, $url, array $post = null, $timeout=
 
 
 /** Create url to Cover Session management with return field */
-function get_session_url($url, $next_url=null, $next_field='referrer') {
-    if ($next_url === null)
-        $next_url = DOKU_URL . $_SERVER['REQUEST_URI'];
+function get_session_url($url, $next_url, $next_field='referrer') {
     return _http_inject_url($url, array($next_field => $next_url));
 }
 
