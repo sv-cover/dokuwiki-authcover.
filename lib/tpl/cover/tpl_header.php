@@ -7,78 +7,23 @@
 if (!defined('DOKU_INC')) die();
 ?>
 
-<!-- ********** HEADER ********** -->
-<div id="dokuwiki__header"><div class="pad group">
-    <div class="headings group">
-        <ul class="a11y skip">
-            <li><a href="#dokuwiki__content"><?php echo $lang['skip_to_content']; ?></a></li>
-        </ul>
+<header id="dokuwiki__header" class="page-header">
+    <?php tpl_includeFile('header.html') ?>
 
-        <h1><?php
-            // display logo and wiki title in a link to the home page
-            tpl_link(
-                wl(),
-                '<img src="//sd.svcover.nl/Logos/Cover/cover_logo.png" width="200" height="65" alt="Cover" /> <span>'.$conf['title'].'</span>',
-                'accesskey="h" title="[H]"'
-            );
-        ?></h1>
-        <?php if ($conf['tagline']): ?>
-            <p class="claim"><?php echo $conf['tagline']; ?></p>
-        <?php endif ?>
-    </div>
-
-    <div class="tools group">
-        <!-- USER TOOLS -->
-        <?php if ($conf['useacl']): ?>
-            <div id="dokuwiki__usertools">
-                <h3 class="a11y"><?php echo $lang['user_tools']; ?></h3>
-                <ul>
-                    <?php
-                        if (!empty($_SERVER['REMOTE_USER'])) {
-                            echo '<li class="user">';
-                            tpl_userinfo(); /* 'Logged in as ...' */
-                            echo '</li>';
-                        }
-                        tpl_action('admin', 1, 'li');
-                        tpl_action('profile', 1, 'li');
-                        tpl_action('register', 1, 'li');
-                        tpl_action('login', 1, 'li');
-                    ?>
-                </ul>
-            </div>
-        <?php endif ?>
-
-        <!-- SITE TOOLS -->
-        <div id="dokuwiki__sitetools">
-            <h3 class="a11y"><?php echo $lang['site_tools']; ?></h3>
-            <?php tpl_searchform(); ?>
-            <div class="mobileTools">
-                <?php tpl_actiondropdown($lang['tools']); ?>
-            </div>
-            <ul>
-                <?php
-                    tpl_action('recent', 1, 'li');
-                    tpl_action('media', 1, 'li');
-                    tpl_action('index', 1, 'li');
-                ?>
-            </ul>
-        </div>
-
-    </div>
-
-    <!-- BREADCRUMBS -->
-    <?php if($conf['breadcrumbs'] || $conf['youarehere']): ?>
-        <div class="breadcrumbs">
-            <?php if($conf['youarehere']): ?>
-                <div class="youarehere"><?php tpl_youarehere() ?></div>
-            <?php endif ?>
-            <?php if($conf['breadcrumbs']): ?>
-                <div class="trace"><?php tpl_breadcrumbs() ?></div>
-            <?php endif ?>
-        </div>
+    <?php if($conf['breadcrumbs']): ?>
+        <div class="breadcrumbs"><?php tpl_breadcrumbs() ?></div>
     <?php endif ?>
-
-    <?php html_msgarea() ?>
-
-    <hr class="a11y" />
-</div></div><!-- /header -->
+    <?php if($conf['youarehere']): ?>
+        <div class="breadcrumbs"><?php tpl_youarehere(' / ') // using en-spaces ?></div>
+    <?php endif ?>
+    <div class="tools">
+        <h3 class="a11y sr-only"><?php echo $lang['page_tools'] ?></h3>
+        <?php foreach ((new \dokuwiki\Menu\PageMenu())->getItems() as $item): ?>
+            <?php if ($item->getType() === 'top') continue; ?>
+            <a <?= buildAttributes($item->getLinkAttributes('btn btn-default btn-sm dw_')) ?>>
+                <?= inlineSVG($item->getSvg()) ?>
+                <span class="a11y sr-only"><?= $item->getLabel() ?></span>
+            </a>
+        <?php endforeach ?>
+    </div>
+</header>
