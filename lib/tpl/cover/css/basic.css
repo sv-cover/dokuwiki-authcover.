@@ -6,6 +6,8 @@ h1, h2, h3, h4, h5, h6 {
     clear: left; /* some floats break, apparently */
 }
 
+/* I do like the styling of the lists in the default theme */
+
 ul {
     list-style: square outside;
 }
