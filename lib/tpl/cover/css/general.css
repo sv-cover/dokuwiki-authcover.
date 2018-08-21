@@ -46,6 +46,16 @@
 }
 
 
+/* For some reason, jQuery UI dialogs don't have a close button */
+.ui-dialog-titlebar-close::before {
+    content: "×";
+}
+
+/* Some plugins are stubborn :( */
+.btn.dw_menuitem {
+    display: inline-block !important;
+}
+
 /* Reset navbar buttons */
 nav.navbar-cover button {
     font-size: inherit;
@@ -87,11 +97,6 @@ nav.navbar-cover li.dropdown-header a:focus {
         background: transparent !important;
         text-decoration: underline;
     }
-}
-
-/* For some reason, jQuery UI dialogs don't have a close button */
-.ui-dialog-titlebar-close::before {
-    content: "×";
 }
 
 
