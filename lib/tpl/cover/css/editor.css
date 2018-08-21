@@ -65,10 +65,6 @@
     box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
 }
 
-#link__wiz .ui-dialog-titlebar-close::before {
-    content: "×";
-}
-
 div.picker {
     background: white;
     width: 19.7em;

@@ -61,6 +61,11 @@ nav.navbar-cover li.dropdown-header a:focus {
     text-decoration: underline;
 }
 
+/* For some reason, jQuery UI dialogs don't have a close button */
+.ui-dialog-titlebar-close::before {
+    content: "×";
+}
+
 
 /* Layout
  ******************************************************************************/
