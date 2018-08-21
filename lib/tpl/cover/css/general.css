@@ -46,6 +46,18 @@
 }
 
 
+/* Reset navbar buttons */
+nav.navbar-cover button {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+nav.navbar-cover button:hover,
+nav.navbar-cover button:focus,
+nav.navbar-cover button:active {
+    background: transparent;
+}
+
 /* Allow for links in dropdown headers (Loggedin as…) */
 nav.navbar-cover li.dropdown-header a, 
 nav.navbar-cover li.dropdown-header a:visited {
@@ -59,6 +71,22 @@ nav.navbar-cover li.dropdown-header a:hover,
 nav.navbar-cover li.dropdown-header a:focus {
     background: none;
     text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+    nav.navbar-cover .dropdown ul {
+        margin-top: 0;
+    }
+
+    nav.navbar-cover li.dropdown-header a {
+        width: auto !important;
+    }
+
+    nav.navbar-cover li.dropdown-header a:hover,
+    nav.navbar-cover li.dropdown-header a:focus {
+        background: transparent !important;
+        text-decoration: underline;
+    }
 }
 
 /* For some reason, jQuery UI dialogs don't have a close button */
