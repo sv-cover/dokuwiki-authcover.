@@ -43,8 +43,8 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 	{
 		return $details->voornaam
 			. (trim($details->tussenvoegsel)
-			 	? ' ' . trim($details->tussenvoegsel)
-			 	: '')
+				? ' ' . trim($details->tussenvoegsel)
+				: '')
 			. ' ' . $details->achternaam;
 	}
 
@@ -88,9 +88,16 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 
 	public function logOff()
 	{
-        global $ID;
-		$url = \cover\session\get_session_url($this->getConf('cover_logout_url'), DOKU_URL . wl($ID));
-		header('Location: ' . $url , true, 302);
-		die();
+		global $INPUT;
+		
+		$user_details = $this->session_manager->get_session();
+
+		if ($user_details)
+		{
+			$page_url = ltrim($INPUT->server->str('REQUEST_URI'), '/');
+			$url = \cover\session\get_session_url($this->getConf('cover_logout_url'), DOKU_URL . $page_url);
+			header('Location: ' . $url , true, 302);
+			die();
+		}
 	}
 }
