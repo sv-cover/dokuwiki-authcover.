@@ -48,9 +48,14 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 			. ' ' . $details->achternaam;
 	}
 
-	private function _getCompatibleGroups()
+	private function _getCompatibleGroups($user_id = null)
 	{
-		$committees = $this->session_manager->get_committees();
+		if (isset($user_id)) {
+			$response = $this->session_manager->get_json('get_committees', ['member_id' => $user_id]);
+			$committees = (array) $response->result;
+		} else {
+			$committees = $this->session_manager->get_committees();
+		}
 
 		// By default all members are member of the group user
 		$groups = array('user');
@@ -69,20 +74,27 @@ class auth_plugin_authcover extends DokuWiki_Auth_Plugin
 	public function getUserData($user_id, $requireGroups = true)
 	{
 		if (!ctype_digit((string) $user_id))
-			return null;
+			return false;
 
 		$response = $this->session_manager->get_json('get_member', ['member_id' => $user_id]);
 		$details = $response->result;
 
 		if (!$details)
-			return null;
+			return false;
 
 		if ($details->voornaam === null && $details->achternaam === null)
 			$details->voornaam = '[Hidden]';
 
+		$groups = [];
+
+		if ($requireGroups) {
+			$groups = $this->_getCompatibleGroups($user_id);
+		}
+
 		return array(
 			'name' => $this->_userFullName($details),
-			'mail' => $details->email
+			'mail' => $details->email,
+			'grps' => $groups,
 		);
 	}
 

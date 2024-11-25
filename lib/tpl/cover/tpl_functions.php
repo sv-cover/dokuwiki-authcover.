@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Template Functions
  *
@@ -60,7 +61,7 @@ function _tpl_toc($return = false) {
         }
     }
 
-    trigger_event('TPL_TOC_RENDER', $toc, null, false);
+    \dokuwiki\Extension\Event::createAndTrigger('TPL_TOC_RENDER', $toc, null, false);
     $html = bootstrap_html_TOC($toc);
     if($return) return $html;
     echo $html;
